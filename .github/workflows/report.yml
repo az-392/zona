@@ -1,0 +1,120 @@
+name: Report
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: report
+
+jobs:
+  # Reads strangers' posts and has the Claude token, so it can't write to the repo.
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      quiet: ${{ steps.scrape.outputs.quiet }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install uv and Claude Code
+        run: |
+          pipx install uv
+          npm install -g @anthropic-ai/claude-code
+      - name: Get the time of the last report
+        run: |
+          mkdir -p data
+          code=0
+          git ls-remote --exit-code --heads origin pages || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth 1 origin pages
+            git show FETCH_HEAD:state.json > data/state.json
+          elif [ "$code" != 2 ]; then  # 2 means there is no such branch yet.
+            exit "$code"
+          fi
+      - name: Read the forum
+        id: scrape
+        run: |
+          code=0
+          uv run scripts/scrape.py || code=$?
+          if [ "$code" = 3 ]; then
+            echo "quiet=true" >> "$GITHUB_OUTPUT"
+          elif [ "$code" != 0 ]; then
+            exit "$code"
+          fi
+      - name: Write the report
+        if: steps.scrape.outputs.quiet != 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        run: |
+          claude -p "$(cat .github/prompt.md)" --model claude-sonnet-5-6 --max-turns 80 \
+            --permission-mode dontAsk --strict-mcp-config \
+            --allowedTools "Edit(data/runs/*.analysis.json)" "Bash(uv run scripts/media.py data/runs/*)" "Bash(uv run scripts/report.py data/runs/*)" \
+            --disallowedTools WebFetch WebSearch Agent < /dev/null
+      - name: Build the page
+        if: steps.scrape.outputs.quiet != 'true'
+        run: |
+          run=$(ls data/runs/*.json | grep -v analysis)
+          uv run scripts/report.py "$run"
+          mkdir out
+          cp data/reports/*.html out/
+          # Missing after a first run that couldn't read every theme.
+          [ -f data/state.json ] || echo '{"last_report": "'"$(jq -r .since "$run")"'"}' > data/state.json
+          cp data/state.json out/
+      - uses: actions/upload-artifact@v7
+        if: steps.scrape.outputs.quiet != 'true'
+        with:
+          name: report
+          path: out
+          retention-days: 1
+
+  publish:
+    needs: report
+    if: needs.report.outputs.quiet != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: report
+          path: out
+      - name: Add the report to the site
+        run: |
+          mkdir site
+          code=0
+          git ls-remote --exit-code --heads origin pages || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth 1 origin pages
+            git archive FETCH_HEAD | tar -x -C site
+          elif [ "$code" != 2 ]; then
+            exit "$code"
+          fi
+          python3 scripts/publish.py out/*.html out/state.json site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      # Last, so a night that failed is covered by the next one. One commit, so the repo doesn't grow.
+      - name: Save the site and the time of this report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd site
+          git init -q -b pages
+          git add .
+          git -c user.name=az-392 -c user.email=372051306+az-392@users.noreply.github.com commit -q -m "Report"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" pages

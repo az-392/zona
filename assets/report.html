@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:">
+<meta name="robots" content="noindex,nofollow">
+<title>Kaj ima na zoni, {{period}}</title>
+<script>
+// Set before the first paint, so a dark page never flashes white.
+let saved = null;
+try { saved = localStorage.getItem("zona-mode"); } catch (e) {}
+document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<style>
+:root{--crest:url("{{crest}}");--appear:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.32,.72,0,1);color-scheme:light;--bg:#eef2f9;--card:#fff;--ink:#14213d;--muted:#5d6986;--line:#c9d3e8;--head:#00509f;--accent:#00509f;--link:#00509f;--tag:#dde7fb;--out:#fde3e1;--in:#dcf3e2}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1224;--card:#141e38;--ink:#e8eefc;--muted:#9aa9cc;--line:#26345a;--head:#0a2a66;--accent:#8fbaff;--link:#8fbaff;--tag:#22345f;--out:#55262b;--in:#1f4a33}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--link);text-underline-offset:3px}
+::selection{background:var(--accent);color:var(--card)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding-inline:clamp(16px,3vw,40px)}
+nav{position:sticky;top:0;z-index:1;color:#fff;background:rgba(0,80,159,.9);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:0 1px 0 rgba(255,255,255,.14)}
+:root[data-theme=dark] nav{background:rgba(10,30,78,.78)}
+/* Equal side columns keep the links in the true middle. */
+nav .wrap{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;align-items:center;gap:8px;min-height:60px}
+.links{display:flex;justify-content:safe center;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{color:#fff;text-decoration:none;white-space:nowrap;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px}
+.links a{padding:0 14px;font-weight:600;font-size:.95rem;letter-spacing:.005em}
+.logo{justify-self:start}
+.logo img{display:block;width:150px;height:auto}
+nav :focus-visible{outline-color:#fff;outline-offset:-3px}
+#mode{justify-self:end;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+@media (hover:hover){
+.links a:hover{background:rgba(255,255,255,.12)}
+#mode:hover{background:rgba(255,255,255,.24)}
+.side a:hover{background:rgba(255,255,255,.17);color:#fff}
+summary:hover{background:var(--tag)}
+}
+nav a:active,#mode:active{transform:scale(.96);background:rgba(255,255,255,.28)}
+nav a,#mode{transition:transform .1s ease-out,background-color .15s ease-out}
+/* Between the phone menu and a wide window the names need the room that keeps them in the true middle. */
+@media (max-width:940px){
+nav .wrap{grid-template-columns:auto minmax(0,1fr) 44px}
+.links{gap:0}
+.links a{padding:0 8px}
+}
+@media (max-width:760px){
+.logo img{width:120px}
+.links a{padding:0 6px;font-size:.85rem}
+}
+.sun,:root[data-theme=dark] .moon{display:none}
+:root[data-theme=dark] .sun{display:block}
+/* Light and dark: the new look spreads from the button, see the script. */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:reduce){nav a,#mode,summary{transition:none}nav a:active,#mode:active,summary:active{transform:none!important}}
+@media (prefers-reduced-transparency:reduce){nav,:root[data-theme=dark] nav{background:var(--head);backdrop-filter:none;-webkit-backdrop-filter:none}}
+header{position:relative;overflow:hidden;background:var(--head);color:#fff;margin-top:-60px;padding-block:80px 22px}
+h1{font-family:'Avenir Next Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(2rem,1.2rem + 2.6vw,3.4rem);line-height:.95;letter-spacing:-.01em;margin-bottom:6px}
+header .wrap{position:relative}
+.crest{position:absolute;right:4vw;bottom:-34px;width:150px;height:150px;background:var(--crest) center/contain no-repeat}
+header .wrap,main{max-width:800px}
+main{padding-block:8px 40px}
+h2{position:relative;width:fit-content;font-size:1.4rem;line-height:1.2;margin:32px 0 12px;color:var(--accent)}
+.mark{position:absolute;inset:auto 0 -5px;height:4px;border-radius:2px;background:var(--accent);transform-origin:left}
+h3{font-size:1.35rem;line-height:1.2;margin-bottom:4px;text-wrap:balance}
+p{max-width:70ch}
+small{color:var(--muted);font-weight:400}
+ul{list-style:none}
+.where{display:block;font-size:.85rem;margin-top:2px}
+h3 a{color:inherit;text-decoration-color:var(--line)}
+article{background:var(--card);border-radius:12px;padding:20px 22px 8px;margin-bottom:12px}
+article:not(:has(details)){padding-bottom:16px}
+article>p,article>.src,article>.one{margin-bottom:6px}
+.match{max-width:none;margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--tag)}
+/* The first must-know is the lead story. */
+#morate-znati article:first-of-type>h3{font-size:clamp(1.5rem,1.1rem + 1.6vw,2.1rem);letter-spacing:-.02em;margin-bottom:8px}
+/* A post as on the forum. */
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;padding-block:12px;border-top:1px solid var(--line)}
+.alone .post{border:0;padding-top:0}
+.face{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--tag)}
+.letter{display:grid;place-items:center;background:#5d6986;color:#fff;font-weight:700;font-size:1.15rem}
+.by{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;font-size:.85rem;color:var(--muted)}
+.by a{color:var(--ink);font-weight:700;font-size:.95rem;text-decoration:none;padding-block:4px}
+.by .new{margin-left:0}
+.say{font-size:1.05rem;white-space:pre-line}
+/* The line it answers, with the forum's quote marks and the name under it. */
+.cited{width:fit-content;max-width:100%;margin:4px 0 6px;padding:8px 14px;border-radius:6px;background:var(--bg);color:var(--muted);font-size:.92rem;white-space:pre-line}
+.words::before,.words::after{content:"\201C";margin-right:2px;font-family:Georgia,serif;font-size:1.35em;line-height:0;vertical-align:-.12em;color:var(--accent)}
+.words::after{content:"\201D";margin:0 0 0 2px}
+.cited b{display:block;font-size:.88rem;font-weight:600}
+/* The name is small, so the area around it reacts too. */
+.cited a{display:inline-block;padding:8px 6px;margin:-8px -6px}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.pics a{min-width:0}
+.pics img{display:block;cursor:zoom-in;max-width:100%;max-height:340px;border-radius:8px}
+.pics:has(a+a){display:grid;grid-template-columns:1fr 1fr;max-width:460px}
+.pics:has(a+a) img{width:100%;height:100%;aspect-ratio:4/5;max-height:none;object-fit:cover}
+/* A picture enlarged, see the script. */
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;color:#fff;overflow:hidden}
+dialog::backdrop{background:none}
+.shade{position:absolute;inset:0;background:rgba(4,10,28,.86)}
+dialog img{position:absolute;cursor:zoom-out}
+dialog a{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;min-height:44px;padding:0 16px;color:#fff;white-space:nowrap}
+dialog :focus-visible{outline-color:#fff;outline-offset:-3px}
+.more{display:inline-flex;align-items:center;min-height:32px}
+@media (min-width:900px){
+.brief{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+}
+/* More posts slide open, see the script. */
+summary{border-radius:8px;display:flex;align-items:center;width:fit-content;min-height:44px;margin-left:-10px;padding-inline:10px;color:var(--link);font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,background-color .15s ease-out}
+summary:active{transform:scale(.96);background:var(--tag)}
+summary::-webkit-details-marker{display:none}
+.rest>summary::before{content:"+";width:20px;font-size:1.3rem;line-height:1}
+.rest[open]:not(.shut)>summary::before{content:"\2212"}
+summary:focus-visible{outline-offset:-3px}
+.brief li{padding-block:10px;border-top:1px solid var(--line)}
+.nick{font-weight:600}
+.new{display:inline-block;margin-left:8px;padding:0 7px;border-radius:99px;background:#c8102e;color:#fff;font-size:.72rem;font-weight:700;line-height:1.6;letter-spacing:0;vertical-align:.12em}
+/* The sources that the text doesn't name. */
+.src summary{min-height:32px;font-size:.85rem;font-weight:400;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.src a{display:inline-flex;align-items:center;min-height:36px;margin-right:14px;font-size:.9rem}
+.one{font-size:.85rem;color:var(--muted)}
+.one a{display:inline-flex;align-items:center;min-height:32px;color:inherit}
+.tag{display:inline-block;font-size:.75rem;border-radius:4px;padding:0 6px;margin-right:6px;background:var(--tag)}
+.odlazi{background:var(--out)}
+.dolazi{background:var(--in)}
+.brief{margin-bottom:16px}
+.quiet{max-width:none;color:var(--muted)}
+.quiet a{color:inherit}
+.dock,.scrim,.side{display:none}
+@media (max-width:640px){
+nav{z-index:3}
+nav .wrap{grid-template-columns:minmax(0,1fr) 44px}
+.logo img{width:140px}
+.links{display:none}
+header{padding-block:72px 18px}
+header .wrap{padding-right:96px}
+.crest{right:16px;top:72px;width:64px;height:64px}
+h1{font-size:1.9rem}
+article{padding:16px 16px 6px}
+h3{font-size:1.2rem}
+main{padding-bottom:104px}
+/* The crest button: names the current section, its ring fills with reading, and the menu rises out of it. */
+.scrim{display:block;position:fixed;inset:0;z-index:2;background:rgba(4,10,28,.5);opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s ease-out}
+.open .scrim{opacity:1;pointer-events:auto}
+.dock{--dock:#00509f;--rim:rgba(255,255,255,.55);display:block;position:fixed;z-index:3;left:50%;bottom:16px;width:var(--w,190px);height:56px;transform:translateX(-50%);color:#fff;background:var(--dock);border:1.5px solid var(--rim);border-radius:28px;box-shadow:0 8px 28px rgba(4,12,36,.4);transition:width .25s var(--move),transform .1s ease-out}
+:root:not(.open) .dock:has(button:active){transform:translateX(-50%) scale(.96)}
+:root[data-theme=dark] .dock{--dock:#174594;--rim:rgba(255,255,255,.3)}
+.dock:not(:has(a)){display:none}
+.dock button{position:absolute;inset:auto 0 0;height:53px;width:100%;display:flex;align-items:center;gap:10px;padding:0 16px 0 5px;border:0;border-radius:27px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dock button:active,.dock a:active,.dock [aria-current]{background:rgba(255,255,255,.17)}
+.dock :focus-visible{outline-color:#fff;outline-offset:-4px}
+.ring{flex:none;width:44px;height:44px;border-radius:50%;padding:3px;background:conic-gradient(#fff calc(var(--read,0)*1%),rgba(255,255,255,.25) 0)}
+.ring i{display:block;height:100%;border-radius:50%;background:var(--dock) var(--crest) center/28px no-repeat}
+.label{white-space:nowrap}
+.dock svg{flex:none;margin-left:auto;transition:transform .3s var(--move)}
+.open .dock svg{transform:rotate(180deg)}
+/* The card is always full size. Closed it is cut to the button's shape and place, opening uncovers it, so text and corners are never squashed. */
+.list{position:absolute;z-index:-1;left:50%;bottom:66px;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 156px);overflow:auto;padding:8px;background:var(--dock);border:1.5px solid var(--rim);border-radius:22px;box-shadow:0 8px 28px rgba(4,12,36,.4);opacity:0;visibility:hidden;transform:translate(-50%,66px);clip-path:inset(calc(100% - 56px) calc(50% - var(--w,190px)/2) 0 round 28px);transition:transform .15s var(--appear),clip-path .15s var(--appear),opacity .05s ease-out .1s,visibility 0s .15s}
+.open .list{opacity:1;visibility:visible;transform:translateX(-50%);clip-path:inset(-40px round 22px);transition:transform .3s var(--move),clip-path .3s var(--move)}
+.dock a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 14px;border-radius:14px;color:inherit;font-size:1.1rem;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent;opacity:0;transform:translateY(8px);transition:opacity 0s .15s,transform 0s .15s}
+/* Links start no lower than the card's padding, or it can scroll and flashes a scrollbar. The one closest to the thumb comes first. */
+.open .dock a{opacity:1;transform:none;transition:opacity 110ms ease-out,transform 200ms var(--appear);transition-delay:calc(var(--i)*18ms)}
+.dock a b{font-weight:inherit}
+.dock a span{font-size:.95rem;font-variant-numeric:tabular-nums;opacity:.85}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){
+.dock,.dock svg{transition:none}
+:root:not(.open) .dock:has(button:active){transform:translateX(-50%)}
+.list,.open .list{transform:translateX(-50%);clip-path:none;transition:opacity .15s ease-out,visibility 0s}
+.dock a,.open .dock a{opacity:1;transform:none;transition:none}
+}
+/* Desktop: one blue column with the logo, crest, title and every headline, and the news beside it from the very top. */
+@media (min-width:1000px){
+html{scroll-padding-top:16px}
+body{padding-left:300px}
+nav,header{position:fixed;left:0;width:300px}
+nav{top:0;background:none!important;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+nav .links{display:none}
+nav .wrap{grid-template-columns:minmax(0,1fr) 44px;padding-inline:20px 14px}
+header{top:0;bottom:0;margin:0;padding:72px 20px 20px 92px}
+header .wrap{padding-inline:0;font-size:.8rem;line-height:1.45}
+.crest{left:20px;right:auto;top:74px;bottom:auto;width:58px;height:58px}
+h1{font-size:1.6rem;margin-bottom:4px;white-space:nowrap}
+main{max-width:900px}
+.side{display:block;position:fixed;z-index:1;left:0;top:166px;width:300px;max-height:calc(100vh - 176px);overflow:auto;padding:0 10px;scrollbar-width:none}
+.side>ul>li+li{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.2)}
+.side a{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:8px;padding:4px 12px;color:rgba(255,255,255,.86);text-decoration:none;font-size:.88rem;line-height:1.25;transition:background-color .15s ease-out}
+.side>ul>li>a{min-height:34px;color:#fff;font-size:.95rem;font-weight:700}
+.side a>span{font-weight:400;font-size:.85rem;font-variant-numeric:tabular-nums}
+.side ul ul [aria-current]{background:rgba(255,255,255,.17);color:#fff;font-weight:600}
+.side :focus-visible{outline-color:#fff;outline-offset:-3px}
+}
+/* On a short screen only the section you are reading shows its headlines. */
+@media (min-width:1000px) and (max-height:819px){.side li:not(:has(>[aria-current]))>ul{display:none}}
+.failed{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--out)}
+</style>
+</head>
+<body>
+<nav aria-label="Sadržaj"><div class="wrap"><a class="logo" href="#"><img src="{{logo}}" alt="Zona Dinamo"></a><div class="links">{{nav}}</div><button id="mode" type="button" aria-label="Tamni ili svijetli način" title="Tamni ili svijetli način"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 10 10 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></nav>
+<div class="scrim"></div>
+<div class="dock"><button type="button" aria-label="Izbornik" aria-expanded="false"><span class="ring"><i></i></span><span class="label">Izbornik</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><div class="list" role="navigation" aria-label="Izbornik" inert>{{menu}}</div></div>
+<header><div class="crest" aria-hidden="true"></div><div class="wrap"><h1>Kaj ima na zoni</h1>{{period}} · {{counts}}</div></header>
+<div class="side" role="navigation" aria-label="Naslovi">{{side}}</div>
+<main class="wrap">{{failed}}{{sections}}</main>
+<script>
+// Motion follows docs/animation-rules.md.
+const root = document.documentElement, find = (s) => document.querySelector(s);
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+const appear = "cubic-bezier(.23,1,.32,1)";
+
+const mode = find("#mode");
+const flip = () => {
+  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = theme;
+  try { localStorage.setItem("zona-mode", theme); } catch (e) {}
+};
+mode.onclick = () => {
+  if (!document.startViewTransition || calm.matches) return flip();
+  const box = mode.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(flip).ready.then(() => root.animate(
+    {clipPath: [`circle(22px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`]},
+    {duration: 450, easing: "cubic-bezier(.77,0,.175,1)", pseudoElement: "::view-transition-new(root)"}
+  )).catch(() => {});  // A second press cancels the first one.
+};
+
+// The crest rolls in: one turn per circumference, slowing down like a ball on grass.
+// On desktop it comes from the left edge, so it doesn't cross the title beside it.
+if (!calm.matches) {
+  const crest = find(".crest"), box = crest.getBoundingClientRect();
+  const way = matchMedia("(min-width:1000px)").matches ? -box.right : innerWidth - box.left;
+  crest.animate({transform: [`translateX(${way}px) rotate(${way / (Math.PI * crest.offsetWidth) * 360}deg)`, "none"]},
+    {duration: 1400, easing: "cubic-bezier(.33,1,.68,1)"});
+}
+
+const move = "cubic-bezier(.32,.72,0,1)";
+
+// More posts slide open under the button, and turn around from where they are if you press again.
+document.querySelectorAll(".rest").forEach((fold) => {
+  const button = fold.firstElementChild, inside = fold.lastElementChild;
+  let moves = [];
+  button.addEventListener("click", (e) => {
+    e.preventDefault();
+    const opening = !fold.open || fold.classList.contains("shut");
+    const from = fold.offsetHeight, seen = fold.open ? getComputedStyle(inside).opacity : 0;
+    moves.forEach((m) => m.cancel());
+    fold.open = true;
+    fold.classList.toggle("shut", !opening);
+    const to = opening ? fold.offsetHeight : button.offsetHeight;
+    moves = [inside.animate({opacity: [seen, opening ? 1 : 0]}, {duration: calm.matches || !opening ? 150 : 200, easing: "ease-out", fill: "forwards"})];
+    // The sides stay uncut, the button's ring reaches past them.
+    if (!calm.matches) moves.push(fold.animate({height: [from + "px", to + "px"], clipPath: Array(2).fill("inset(-8px -14px 0)")},
+      {duration: opening ? 300 : 150, easing: move, fill: "forwards"}));
+    const mine = moves;
+    Promise.all(mine.map((m) => m.finished)).then(() => {
+      fold.open = opening;
+      fold.classList.remove("shut");
+      mine.forEach((m) => m.cancel());
+    }).catch(() => {});  // Pressed again, the new move took over.
+  });
+});
+
+// A picture grows from its place on the page and goes back there.
+document.querySelectorAll(".pics a").forEach((a) => a.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const small = a.firstElementChild, box = document.createElement("dialog"), shade = document.createElement("div");
+  const big = small.cloneNode(), post = a.cloneNode();
+  box.setAttribute("aria-label", small.alt);
+  shade.className = "shade";
+  post.textContent = "Objava na forumu";
+  box.append(shade, big, post);
+  document.body.append(box);
+  box.showModal();
+  const k = Math.min((innerWidth - 24) / small.naturalWidth, (innerHeight - 84) / small.naturalHeight, 1.6);
+  const w = small.naturalWidth * k, h = small.naturalHeight * k, x = (innerWidth - w) / 2, y = Math.max(12, (innerHeight - 60 - h) / 2);
+  Object.assign(big.style, {left: x + "px", top: y + "px", width: w + "px", height: h + "px"});
+  // Exactly the small picture: its place, size, crop and corners.
+  const home = () => {
+    const at = small.getBoundingClientRect(), s = Math.max(at.width / w, at.height / h);
+    return {transform: `translate(${at.x + at.width / 2 - x - w / 2}px,${at.y + at.height / 2 - y - h / 2}px) scale(${s})`,
+      clipPath: `inset(${(h - at.height / s) / 2}px ${(w - at.width / s) / 2}px round ${8 / s}px)`};
+  };
+  const fade = (els, from, to, duration) => els.map((el) => el.animate({opacity: [from ?? getComputedStyle(el).opacity, to]}, {duration, easing: "ease-out", fill: "forwards"}))[0];
+  const go = (frames, duration) => big.animate(frames, {duration, easing: move, fill: "forwards"});
+  fade([shade, post], 0, 1, 250);
+  if (calm.matches) fade([big], 0, 1, 150);
+  else {
+    small.style.visibility = "hidden";
+    go([home(), {transform: "none", clipPath: "inset(0px 0px round 8px)"}], 300);
+  }
+  let closing = false;
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    fade([shade, post], null, 0, 150);
+    const {transform, clipPath} = getComputedStyle(big);
+    (calm.matches ? fade([big], null, 0, 150) : go([{transform, clipPath}, home()], 150)).finished.then(() => {
+      small.style.visibility = "";
+      box.remove();
+      a.focus({preventScroll: true});
+    });
+  };
+  box.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  shade.onclick = big.onclick = close;
+}));
+
+// Phone menu
+const dock = find(".dock"), button = find(".dock button"), label = find(".label"), list = find(".list");
+const links = [...list.children], sections = links.map((a) => find(a.hash));
+links.forEach((a, i) => a.style.setProperty("--i", links.length - 1 - i));
+const setMenu = (open) => {
+  root.classList.toggle("open", open);
+  button.setAttribute("aria-expanded", open);
+  list.inert = !open;
+  find("header").inert = find("main").inert = open;
+};
+button.onclick = () => setMenu(list.inert);
+find(".scrim").onclick = list.onclick = () => setMenu(false);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !list.inert) { setMenu(false); button.focus(); }
+});
+matchMedia("(min-width:641px)").addEventListener("change", () => setMenu(false));
+
+// After a jump, a line under the heading shows which section was picked.
+let jump = null;
+document.querySelectorAll(".links a,.list a,.side>ul>li>a").forEach((a) => a.addEventListener("click", () => {
+  const mine = jump = {}, from = scrollY;
+  const land = () => {
+    if (jump !== mine) return;
+    jump = null;
+    find(".mark")?.remove();
+    const line = document.createElement("i");
+    line.className = "mark";
+    find(a.hash).querySelector("h2").append(line);
+    if (!calm.matches) line.animate({transform: ["scaleX(0)", "none"]}, {duration: 250, easing: appear});
+    line.animate({opacity: [1, 1, 0]}, {duration: 1500, easing: "ease-out"}).onfinish = () => line.remove();
+  };
+  addEventListener("scrollend", land, {once: true});
+  setTimeout(() => scrollY === from && land(), 150);  // Already there, nothing scrolls.
+  if (!("onscrollend" in window)) setTimeout(land, 1000);
+}));
+
+// The left side marks the section and the story you are reading.
+const tops = [...document.querySelectorAll(".side>ul>li>a")], heads = [...document.querySelectorAll(".side ul ul a")];
+const stories = heads.map((a) => find(a.hash));
+const here = (group, at) => group.forEach((a, i) => i === at ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+
+let read = false, praise = false;
+function showPlace() {
+  const end = root.scrollHeight - innerHeight, atEnd = scrollY >= 40 && scrollY >= end - 4;
+  let at = sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * .35);
+  if (scrollY < 40) at = -1;
+  // The last section can be too short to reach the top.
+  else if (atEnd) at = sections.length - 1;
+  here(links, at);
+  // The left side goes by what is at the top of the screen, so the story you picked is the one it marks, even a short one.
+  const past = (group) => Math.max(group.findLastIndex((s) => s.getBoundingClientRect().top < 100), 0), story = past(stories);
+  here(tops, atEnd ? sections.length - 1 : past(sections));
+  // Below the last story of a section there is none to mark.
+  here(heads, stories[story]?.parentElement.getBoundingClientRect().bottom < 100 ? -1 : story);
+  // Final whistle, once, and only for reading there, not for jumping there.
+  if (atEnd && !read && !jump) {
+    read = praise = true;
+    if (!calm.matches) find(".ring").animate({transform: ["none", "scale(1.18)", "none"]}, {duration: 420, easing: appear});
+    setTimeout(() => { praise = false; showPlace(); }, 1800);
+  }
+  const name = praise ? "Pročitano" : at < 0 ? "Izbornik" : links[at].firstChild.textContent;
+  if (name !== label.textContent) {
+    label.textContent = name;
+    label.animate(calm.matches ? {opacity: [0, 1]} : {opacity: [0, 1], transform: ["translateY(10px)", "none"]}, {duration: 250, easing: appear});
+  }
+  dock.style.setProperty("--read", end > 0 ? Math.min(100, scrollY / end * 100) : 100);
+  dock.style.setProperty("--w", label.offsetWidth + 104 + "px");
+}
+addEventListener("scroll", showPlace, {passive: true});
+addEventListener("resize", showPlace);
+showPlace();
+</script>
+</body>
+</html>
