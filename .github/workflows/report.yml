@@ -23,6 +23,13 @@ jobs:
         run: |
           pipx install uv
           npm install -g @anthropic-ai/claude-code
+      # The token scrub below runs Claude's commands in a sandbox. These are the same steps as in anthropics/claude-code-action.
+      - name: Install what the sandbox needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / --unshare-pid true
       - name: Get the time of the last report
         run: |
           mkdir -p data
