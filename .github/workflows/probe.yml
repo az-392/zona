@@ -1,0 +1,22 @@
+name: Forum check
+# Started by hand. Checks once whether the forum answers GitHub's servers.
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the forum for its theme list and one avatar
+        run: |
+          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+          curl -sS -m 60 -o page.html -w 'list: %{http_code}, %{size_download} bytes, %{time_total} s\n' -A "$UA" https://www.zonadinamo.com/discussions
+          echo "themes: $(grep -c 'id="i_' page.html)"
+          avatar=$(grep -oE 'https://[a-z0-9.-]+plushcontent\.com/[^" ]+\.(jpg|jpeg|png|gif|webp)[^" ]*' page.html | head -1)
+          if [ -n "$avatar" ]; then
+            sleep 1
+            curl -sS -m 60 -o avatar -w 'avatar: %{http_code}, %{content_type}, %{size_download} bytes\n' -A "$UA" "$avatar"
+          else
+            echo "avatar: no address found"
+          fi
+          test "$(grep -c 'id="i_' page.html)" -gt 0
