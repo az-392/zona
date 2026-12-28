@@ -10,48 +10,74 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import publish
 
 
-def put(tmp_path, stem, text="Sadržaj", **kwargs):
+def put(tmp_path, stem, text="Sadržaj"):
     site = tmp_path / "site"
     report = tmp_path / f"{stem}.html"
-    report.write_text(f"<html><body><main class=\"wrap\">{text}</main></body></html>", "utf8")
+    report.write_text(f'<html><body><header><div class="wrap">Naslov</div></header><main class="wrap">{text}</main></body></html>', "utf8")
     state = tmp_path / "state.json"
     state.write_text(json.dumps({"last_report": stem}))
-    publish.publish(report, state, site, **kwargs)
+    publish.publish(report, state, site)
     return site
 
 
-def earlier(site):
-    page = BeautifulSoup((site / "index.html").read_text("utf8"), "lxml")
-    return [(a["href"], a.get_text(strip=True)) for a in page.select(".earlier a")]
+def put_all(tmp_path, *stems):
+    for stem in stems:
+        site = put(tmp_path, stem, stem)
+    return site
 
 
-def test_the_first_report_has_no_list_of_earlier_ones(tmp_path):
+def page(site, name):
+    return BeautifulSoup((site / name).read_text("utf8"), "lxml")
+
+
+def arrows(soup, place="header"):
+    """Where the arrows lead, None for one that leads nowhere, and the date between them."""
+    back, date, forward = soup.select_one(f"{place} .days").find_all(recursive=False)
+    return back.get("href"), date.get_text(" ", strip=True), forward.get("href")
+
+
+def test_a_single_report_has_nothing_to_change_to(tmp_path):
     site = put(tmp_path, "2026-12-27_2307")
     assert "Sadržaj" in (site / "index.html").read_text("utf8")
-    assert earlier(site) == []
+    assert not page(site, "index.html").select(".days, #dates")
 
 
-def test_the_address_opens_the_newest_and_links_to_the_earlier_ones(tmp_path):
-    for day in ("26", "27"):
-        put(tmp_path, f"2026-12-{day}_2307", f"Dan {day}")
-    site = put(tmp_path, "2026-12-28_2307", "Dan 28")
-    assert "Dan 28" in (site / "index.html").read_text("utf8")
-    assert earlier(site) == [("2026-12-27_2307.html", "27.12.2026. 23:07"), ("2026-12-26_2307.html", "26.12.2026. 23:07")]
+def test_arrows_lead_one_report_back_and_forward(tmp_path):
+    site = put_all(tmp_path, "2026-12-26_2307", "2026-12-27_2307", "2026-12-28_2307")
+    middle = page(site, "2026-12-27_2307.html")
+    assert arrows(middle) == arrows(middle, "main") == ("2026-12-26_2307.html", "27.12.", "2026-12-28_2307.html")
+    assert arrows(page(site, "2026-12-26_2307.html")) == (None, "26.12.", "2026-12-27_2307.html")
+
+
+def test_the_address_opens_the_newest(tmp_path):
+    site = put_all(tmp_path, "2026-12-27_2307", "2026-12-28_2307")
+    index = page(site, "index.html")
+    assert "2026-12-28_2307" in index.main.text
+    assert arrows(index) == ("2026-12-27_2307.html", "28.12.", None)
     assert json.loads((site / "state.json").read_text()) == {"last_report": "2026-12-28_2307"}
 
 
-def test_only_the_last_30_are_kept(tmp_path):
-    for day in range(1, 32):
-        site = put(tmp_path, f"2026-12-{day:02}_2307")
-    kept = sorted(p.name for p in site.glob("2*.html"))
-    assert len(kept) == 30 and kept[0] == "2026-12-02_2307.html"
-    assert len(earlier(site)) == 29
+def test_every_page_lists_all_reports_by_month_and_marks_its_own(tmp_path):
+    days = [f"2026-11-{d:02}_2307" for d in range(1, 31)] + ["2026-12-01_2307", "2027-01-05_2307"]
+    site = put_all(tmp_path, *days)
+    for name in ("index.html", "2026-11-01_2307.html"):
+        dates = page(site, name).select_one("#dates")
+        assert [h.text for h in dates.select("h2")] == ["siječanj 2027.", "prosinac 2026.", "studeni 2026."]
+        assert [a["href"] for a in dates.select("a")] == [f"{d}.html" for d in reversed(days)]
+    assert [a["href"] for a in dates.select("[aria-current]")] == ["2026-11-01_2307.html"]
+
+
+def test_two_reports_on_one_day_show_the_time(tmp_path):
+    site = put_all(tmp_path, "2026-12-27_2307", "2026-12-28_0228", "2026-12-28_2307")
+    assert [a.get_text(" ", strip=True) for a in page(site, "index.html").select("#dates a")] == ["28.12. 23:07", "28.12. 02:28", "27.12."]
+    assert arrows(page(site, "2026-12-28_0228.html"))[1] == "28.12. 02:28"
 
 
 def test_the_same_report_twice_is_listed_once(tmp_path):
-    put(tmp_path, "2026-12-27_2307")
-    put(tmp_path, "2026-12-28_2307")
-    assert len(earlier(put(tmp_path, "2026-12-28_2307"))) == 1
+    site = put_all(tmp_path, "2026-12-27_2307", "2026-12-28_2307", "2026-12-28_2307")
+    index = page(site, "index.html")
+    assert len(index.select("#dates")) == 1 and len(index.select("#dates a")) == 2
+    assert len(index.select(".days")) == 2
 
 
 def test_a_page_with_a_claude_token_is_refused(tmp_path):

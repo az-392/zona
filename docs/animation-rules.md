@@ -95,6 +95,7 @@ Picked on 2026-12-24 and 25 from `.impeccable/options/animacije.html`, `animacij
 | Jumping to a section | The page scrolls, then a line draws under the heading in 250 ms and is gone after 1.5 s | Jumps, the line appears and fades |
 | Reading down the page (desktop) | Nothing. The left side marks the section and the story at once | The same |
 | Reading down the page (phone) | The ring follows the scroll. Section names slide in, 250 ms. At the end the crest grows once and the button says "Pročitano" for 1.8 s. Once per visit, and not after a jump. | Names fade, the crest stays still |
+| All reports (`assets/days.html`) | The list of dates is uncovered from the side of the date that was pressed, 300 ms, move. Closing takes 150 ms. | It fades, 150 ms |
 | Sun and moon | The new look spreads in a circle from the button, 450 ms, spread | Switches at once |
 
 ## 9. Before you call it done
