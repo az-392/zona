@@ -231,10 +231,11 @@ def post_html(item, posts, fresh, files):
 
 
 def side_html(nav):
-    """The left side on desktop: every section with the headlines of its stories."""
+    """The left side on desktop: every section with the headlines of its stories, each a title and maybe a note."""
     rows = ""
     for anchor, heading, count, headlines in nav:
-        under = "".join(f'<li><a href="#{anchor}-{n}">{escape(h)}</a></li>' for n, h in enumerate(headlines, 1))
+        under = "".join(f'<li><a href="#{anchor}-{n}">{escape(title)}{f"<span>{escape(note)}</span>" if note else ""}</a></li>'
+                        for n, (title, note) in enumerate(headlines, 1))
         rows += f'<li><a href="#{anchor}">{heading}<span>{count}</span></a>{f"<ul>{under}</ul>" if under else ""}</li>'
     return f"<ul>{rows}</ul>"
 
@@ -268,11 +269,11 @@ def build(run_path, get=media.download):
     count = run["post_count"]
     nav = []
     sections = match_html(analysis.get("match", []), posts) + section(
-        "morate-znati", "Morate znati", "".join(leads), len(must_know), nav, [i["title"] for i in must_know]) + section(
+        "morate-znati", "Morate znati", "".join(leads), len(must_know), nav, [(i["title"], "") for i in must_know]) + section(
         "transferi", "Transferi", "".join(stories("transferi", transfers, transfer_heading)), len(transfers), nav,
-        [i["name"] for i in transfers]) + section(
+        [(i["name"], i["direction"]) for i in transfers]) + section(
         "teme", "Ostale teme", "".join(stories("teme", topics, lambda i: theme_heading(i, themes[i["theme"]]))), len(topics), nav,
-        [i.get("title") or themes[i["theme"]]["title"] for i in topics]) + section(
+        [(i.get("title") or themes[i["theme"]]["title"], "") for i in topics]) + section(
         "najbolje", "Najbolje objave", "".join(map(alone, best)), len(best), nav)
     sections += section("mirno", "Mirno", brief_html(brief, themes, posts, fresh) + (f'<p class="quiet">Ništa veliko: {", ".join(quiet)}.</p>' if quiet else ""),
                         len(brief) + len(quiet), nav)
@@ -286,6 +287,7 @@ def build(run_path, get=media.download):
         "menu": "".join(f'<a href="#{anchor}"><b>{heading}</b><span>{count}</span></a>' for anchor, heading, count, _ in nav),
         "side": side_html(nav),
         "logo": data_uri(ASSETS / "zona.png", "image/png"),
+        "icon": data_uri(ASSETS / "zona-icon.png", "image/png"),
         "crest": data_uri(ASSETS / "dinamo.svg", "image/svg+xml"),
         "sections": sections,
     }

@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:">
 <meta name="robots" content="noindex,nofollow">
 <title>Kaj ima na zoni, {{period}}</title>
+<link rel="icon" href="{{icon}}">
 <script>
 // Set before the first paint, so a dark page never flashes white.
 let saved = null;
@@ -182,14 +183,16 @@ nav,header{position:fixed;left:0;width:300px}
 nav{top:0;background:none!important;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 nav .links{display:none}
 nav .wrap{grid-template-columns:minmax(0,1fr) 44px;padding-inline:20px 14px}
-header{top:0;bottom:0;margin:0;padding:72px 20px 20px 92px}
-header .wrap{padding-inline:0;font-size:.8rem;line-height:1.45}
-.crest{left:20px;right:auto;top:74px;bottom:auto;width:58px;height:58px}
-h1{font-size:1.6rem;margin-bottom:4px;white-space:nowrap}
+:root{--days-top:142px}
+header{top:0;bottom:0;margin:0;padding:60px 14px 20px 82px}
+header .wrap{padding-inline:0;font-size:.74rem;line-height:1.45}
+.crest{left:16px;right:auto;top:62px;bottom:auto;width:58px;height:58px}
+h1{font-size:1.4rem;margin-bottom:0;white-space:nowrap}
 main{max-width:900px}
-.side{display:block;position:fixed;z-index:1;left:0;top:166px;width:300px;max-height:calc(100vh - 176px);overflow:auto;padding:0 10px;scrollbar-width:none}
+.side{display:block;position:fixed;z-index:1;left:0;top:142px;width:300px;max-height:calc(100vh - 152px);overflow:auto;padding:0 10px;scrollbar-width:none}
 .side>ul>li+li{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.2)}
 .side a{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:8px;padding:4px 12px;color:rgba(255,255,255,.86);text-decoration:none;font-size:.88rem;line-height:1.25;transition:background-color .15s ease-out}
+.side ul ul a{padding-block:3px}
 .side>ul>li>a{min-height:34px;color:#fff;font-size:.95rem;font-weight:700}
 .side a>span{font-weight:400;font-size:.85rem;font-variant-numeric:tabular-nums}
 .side ul ul [aria-current]{background:rgba(255,255,255,.17);color:#fff;font-weight:600}

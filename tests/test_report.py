@@ -88,11 +88,16 @@ def test_the_left_side_lists_the_headline_of_every_story(tmp_path):
     analysis = {**FULL, "themes": [{**FULL["themes"][0], "title": "Dresovi <b>"}], "featured": FEATURED}
     soup = page(tmp_path, analysis=analysis)
     links = soup.select(".side ul ul a")
-    assert [a.text for a in links] == ["Almena ostaje", "Baturina", "Dresovi <b>"]
+    assert [a.contents[0] for a in links] == ["Almena ostaje", "Baturina", "Dresovi <b>"]
     for a in links:
-        assert a.text in soup.select_one(f'article{a["href"]} h3').text
+        assert a.contents[0] in soup.select_one(f'article{a["href"]} h3').text
     assert [a.span.text for a in soup.select(".side > ul > li > a")] == ["1", "1", "1", "1", "1"]
     assert page(tmp_path, analysis=story("themes")).select_one(".side ul ul a").text == "Transferi"
+
+
+def test_the_left_side_says_which_way_a_transfer_goes(tmp_path):
+    link = page(tmp_path, analysis=story("transfers", direction="odlazi")).select_one('.side a[href="#transferi-1"]')
+    assert [*link.stripped_strings] == ["Almena", "odlazi"]
 
 
 def test_phone_menu_lists_every_shown_section_with_its_count(tmp_path):
@@ -118,6 +123,10 @@ def test_navigation_starts_with_the_zona_dinamo_logo_and_the_header_has_the_cres
 
 def test_best_without_text_quotes_the_whole_post(tmp_path):
     assert "Tekst objave." in section(page(tmp_path, analysis={"best": [{"id": 2}]}), "Najbolje objave").text
+
+
+def test_the_browser_tab_has_the_zona_dinamo_icon(tmp_path):
+    assert page(tmp_path).select_one('link[rel="icon"]')["href"].startswith("data:image/png;base64,")
 
 
 def test_page_is_called_kaj_ima_na_zoni(tmp_path):
@@ -183,7 +192,7 @@ def test_page_asks_for_nothing_outside(tmp_path):
     soup = page(tmp_path, analysis=FULL)
     assert soup.select_one('meta[http-equiv="Content-Security-Policy"]')["content"].startswith("default-src 'none'")
     assert all(el["src"].startswith("data:") for el in soup.select("[src]"))
-    assert not soup.select("link[href]")
+    assert all(el["href"].startswith("data:") for el in soup.select("link[href]"))
 
 
 def test_page_has_a_dark_mode_toggle(tmp_path):

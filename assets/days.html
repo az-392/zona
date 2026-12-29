@@ -2,7 +2,10 @@
 .days{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;max-width:420px;margin-top:14px;font-size:1rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 .days>*{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 10px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:inherit;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .days>a,.days>button{cursor:pointer;transition:transform .1s ease-out,background-color .15s ease-out}
-.days>button{background:#fff;color:#00509f;padding:0 18px}
+.days>button{background:#fff;color:#00509f;gap:7px;padding:0 14px}
+.days>* span{white-space:nowrap}
+/* On the narrowest phones the dates would break in two. */
+@media (max-width:360px){.days{gap:4px}.days>a,.days>i{padding:0 4px}.days>button{gap:4px;padding:0 9px}}
 .days>i{opacity:.45}
 .days>:is(a,button):active{transform:scale(.96)}
 .days :focus-visible{outline-color:#fff}
@@ -17,6 +20,7 @@ main .days :focus-visible{outline-color:var(--accent)}
 #dates:popover-open{clip-path:inset(-40px round 22px);transition:clip-path .3s var(--move),display .3s allow-discrete,overlay .3s allow-discrete}
 @starting-style{#dates:popover-open{clip-path:var(--from)}}
 :root[data-theme=dark] #dates{background:#174594;border-color:rgba(255,255,255,.3)}
+#dates a.newest{margin-top:8px;background:rgba(255,255,255,.14)}
 #dates h2{margin:10px 6px 4px;color:inherit;font-size:.85rem;font-weight:600;opacity:.85}
 #dates ul{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #dates a{display:grid;place-content:center;min-height:44px;border-radius:10px;color:inherit;font-weight:600;line-height:1.1;text-align:center;text-decoration:none;font-variant-numeric:tabular-nums}
@@ -29,9 +33,11 @@ header .days>a:hover{background:rgba(255,255,255,.24)}
 }
 @media (max-width:640px){header .days{margin-right:-80px;max-width:none}}
 @media (min-width:1000px){
-header .days{position:fixed;left:12px;top:160px;width:276px;margin:0;gap:4px;font-size:.92rem}
+/* Older reports have a taller header and no --days-top. */
+header .days{position:fixed;left:12px;top:var(--days-top,160px);width:276px;margin:0;gap:4px;font-size:.92rem}
 header .days>a,header .days>i{padding:0 4px}
-.side{top:216px;max-height:calc(100vh - 226px)}
+header .days>button{gap:4px;padding:0 9px}
+.side{top:calc(var(--days-top,160px) + 50px);max-height:calc(100vh - var(--days-top,160px) - 60px)}
 }
 @media (prefers-reduced-motion:reduce){
 .days>a,.days>button{transition:none}

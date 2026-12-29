@@ -18,6 +18,8 @@ ADDED = re.compile("<!--days-->.*?<!--/days-->", re.S)
 ARROW = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" '
          'stroke-linejoin="round" aria-hidden="true"><path d="{}"/></svg>')
 BACK, FORWARD = ARROW.format("M15 5l-7 7 7 7"), ARROW.format("M9 5l7 7-7 7")
+# The date in the middle says that it opens something.
+CALENDAR, DOWN = ARROW.format("M4 7h16v13H4zM4 11h16M8 4v5M16 4v5"), ARROW.format("M6 9l6 6 6-6")
 
 
 def when(report):
@@ -48,10 +50,11 @@ def link_reports(site):
             older, newer = reports[n + 1] if n + 1 < len(reports) else None, reports[n - 1] if n else None
             row = ('<div class="days">'
                    + (f'<a href="{older.name}" aria-label="Raniji izvještaj, {when(older):%d.%m.}">{BACK}<span>{label[older]}</span></a>' if older else f"<i>{BACK}</i>")
-                   + f'<button type="button" popovertarget="dates" title="Svi izvještaji"><span>{label[report]}</span></button>'
+                   + f'<button type="button" popovertarget="dates" title="Svi izvještaji">{CALENDAR}<span>{label[report]}</span>{DOWN}</button>'
                    + (f'<a href="{newer.name}" aria-label="Noviji izvještaj, {when(newer):%d.%m.}"><span>{label[newer]}</span>{FORWARD}</a>' if newer else f"<i>{FORWARD}</i>")
                    + "</div>")
-            dates = "".join(f"<h2>{name}</h2><ul>" + "".join(
+            newest = f'<a class="newest" href="{reports[0].name}">Zadnji</a>' if n else ""
+            dates = newest + "".join(f"<h2>{name}</h2><ul>" + "".join(
                 f'<li><a href="{r.name}"{" aria-current=page" if r == report else ""}>{label[r]}</a></li>' for r in group) + "</ul>"
                 for name, group in months)
             report.write_text(add(report.read_text("utf8"), row, template.replace("{{dates}}", dates)), "utf8")

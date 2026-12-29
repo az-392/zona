@@ -63,8 +63,15 @@ def test_every_page_lists_all_reports_by_month_and_marks_its_own(tmp_path):
     for name in ("index.html", "2026-11-01_2307.html"):
         dates = page(site, name).select_one("#dates")
         assert [h.text for h in dates.select("h2")] == ["siječanj 2027.", "prosinac 2026.", "studeni 2026."]
-        assert [a["href"] for a in dates.select("a")] == [f"{d}.html" for d in reversed(days)]
+        assert [a["href"] for a in dates.select("ul a")] == [f"{d}.html" for d in reversed(days)]
     assert [a["href"] for a in dates.select("[aria-current]")] == ["2026-11-01_2307.html"]
+
+
+def test_an_older_report_has_a_shortcut_to_the_newest_one(tmp_path):
+    site = put_all(tmp_path, "2026-12-26_2307", "2026-12-27_2307", "2026-12-28_2307")
+    first = page(site, "2026-12-26_2307.html").select_one("#dates").find()
+    assert (first.text, first["href"]) == ("Zadnji", "2026-12-28_2307.html")
+    assert "Zadnji" not in page(site, "index.html").select_one("#dates").text
 
 
 def test_two_reports_on_one_day_show_the_time(tmp_path):
